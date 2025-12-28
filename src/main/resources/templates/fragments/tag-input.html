@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<th:block th:fragment="tagInput(fieldName)">
+    <div class="tag-input-wrapper">
+
+        <!-- 사용자 검색 input -->
+        <input type="text"
+               class="tag-search-input form-control"
+               placeholder="예: 커피, 운동, 스트레스...">
+
+        <!-- 자동완성 -->
+        <div class="tag-suggestions tag-suggestions-box"></div>
+
+        <!-- 선택된 태그 pill 표시 -->
+        <div class="selected-tags tag-selected-box"></div>
+
+        <!-- 서버 전송 hidden input (DiaryEntryForm.tags 와 연결됨) -->
+        <input type="hidden" th:field="*{__${fieldName}__}">
+    </div>
+</th:block>
+</html>

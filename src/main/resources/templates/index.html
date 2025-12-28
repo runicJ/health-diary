@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="layouts/base :: head('수면 다이어리 홈', ~{})">
+    <!-- 인라인 스타일 없이 app.css만 사용 -->
+</head>
+
+<body>
+<th:block th:replace="layouts/base :: layout(~{::section}, ~{::script})">
+
+    <section>
+        <div class="home-wrapper">
+            <h1 class="home-title">괄호안 쉼표 2.0</h1>
+            <p class="home-sub">
+                수면 기록을 남기고, 나중에 통계와 리포트를 붙일 예정인 홈 화면입니다.
+            </p>
+
+            <div class="home-actions">
+                <a th:href="@{/diary}" class="btn btn-primary">📓 수면 기록 목록</a>
+                <a th:href="@{/diary/new}" class="btn btn-outline-primary">✏️ 새 수면 기록 작성</a>
+            </div>
+
+            <hr class="my-4"/>
+
+            <p class="home-note">
+                ※ 마이페이지/통계/태그 UI는 나중에 HomeController + DTO 만들고 나서<br>
+                &nbsp;&nbsp;&nbsp;지금 쓰려던 화려한 마이페이지 템플릿을 다시 붙일 거야.
+            </p>
+        </div>
+    </section>
+
+    <th:block th:fragment="script">
+        <script>
+            console.log('🏠 홈 페이지 로드 완료');
+        </script>
+    </th:block>
+
+</th:block>
+</body>
+</html>

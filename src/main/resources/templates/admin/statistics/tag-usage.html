@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="layouts/base :: head('태그 사용 통계 (관리자용)', ~{})">
+    <!-- 인라인 스타일 제거, app.css + base 레이아웃 사용 -->
+</head>
+
+<body>
+<th:block th:replace="layouts/base :: layout(~{::section}, ~{::script})">
+
+    <section>
+        <div class="admin-stat-wrapper">
+            <h1 class="admin-stat-title">태그 사용 통계 (관리자용)</h1>
+            <p class="admin-stat-subtitle">
+                기간별 태그 사용량과 수면 질(1~5점) 관계를 내부에서 확인하는 페이지입니다.
+            </p>
+
+            <!-- 기간 선택 버튼 -->
+            <div class="period-buttons">
+                <button class="period-btn" data-period="7d" onclick="onPeriodClick('7d')">최근 7일</button>
+                <button class="period-btn" data-period="30d" onclick="onPeriodClick('30d')">최근 30일</button>
+                <button class="period-btn" data-period="year" onclick="onPeriodClick('year')">올해</button>
+                <button class="period-btn" data-period="all" onclick="onPeriodClick('all')">전체</button>
+            </div>
+
+            <p id="summary" class="admin-stat-summary">
+                데이터를 불러오려면 버튼을 눌러주세요.
+            </p>
+
+            <!-- 전체 태그 사용 통계 -->
+            <table class="admin-table">
+                <thead>
+                <tr>
+                    <th>태그 이름</th>
+                    <th>색상</th>
+                    <th>이모지</th>
+                    <th>사용 횟수</th>
+                </tr>
+                </thead>
+                <tbody id="tagTableBody">
+                <!-- JS로 채워짐 -->
+                </tbody>
+            </table>
+
+            <hr class="admin-divider"/>
+
+            <h2 class="admin-subsection-title">수면 질과 태그 관계</h2>
+            <p class="admin-subsection-desc">
+                선택한 기간 동안, 좋은 수면(4~5점)과 나쁜 수면(1~2점)에서 자주 등장한 태그 TOP 5입니다.
+            </p>
+
+            <div class="admin-2col-layout">
+                <!-- 😊 좋은 수면 -->
+                <div class="admin-2col">
+                    <h3 class="admin-2col-title">😊 좋은 수면(4~5점) TOP 5</h3>
+                    <table id="highQualityTagTable"
+                           class="admin-table admin-table-small">
+                        <thead>
+                        <tr>
+                            <th>태그</th>
+                            <th>횟수</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <!-- JS로 채워짐 -->
+                        </tbody>
+                    </table>
+                    <div id="highQualityEmpty" class="admin-empty" style="display:none;">
+                        해당 조건의 태그 데이터가 없습니다.
+                    </div>
+                </div>
+
+                <!-- 😵 나쁜 수면 -->
+                <div class="admin-2col">
+                    <h3 class="admin-2col-title">😵 나쁜 수면(1~2점) TOP 5</h3>
+                    <table id="lowQualityTagTable"
+                           class="admin-table admin-table-small">
+                        <thead>
+                        <tr>
+                            <th>태그</th>
+                            <th>횟수</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <!-- JS로 채워짐 -->
+                        </tbody>
+                    </table>
+                    <div id="lowQualityEmpty" class="admin-empty" style="display:none;">
+                        해당 조건의 태그 데이터가 없습니다.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- JS는 script fragment 안으로 -->
+    <th:block th:fragment="script">
+        <script>
+            // 전체 태그 사용 통계 로딩
+            async function loadTagUsage(period) {
+                document.getElementById('summary').textContent = '데이터를 불러오는 중...';
+
+                const res = await fetch('/admin/api/statistics/tag-usage?period=' + period);
+                if (!res.ok) {
+                    alert('전체 태그 통계 API 호출 실패');
+                    return;
+                }
+
+                const data = await res.json();
+                const tbody = document.getElementById('tagTableBody');
+                tbody.innerHTML = '';
+
+                if (!data || data.length === 0) {
+                    document.getElementById('summary').textContent = '해당 기간에 사용된 태그가 없습니다.';
+                    return;
+                }
+
+                let total = 0;
+                data.forEach(item => total += (item.count || 0));
+                document.getElementById('summary').textContent =
+                    `태그 ${data.length}개, 총 사용 횟수 ${total}회`;
+
+                data.forEach(item => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${item.tagName}</td>
+                        <td>${item.color || ''}</td>
+                        <td>${item.emoji || ''}</td>
+                        <td>${item.count}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+
+            // 수면 질별 태그 통계 로딩
+            async function loadQualityUsage(period, group) {
+                const res = await fetch('/admin/api/statistics/tag-usage-by-quality?period=' + period + '&group=' + group);
+                if (!res.ok) {
+                    console.error('수면 질별 태그 통계 API 호출 실패:', group);
+                    return;
+                }
+
+                const data = await res.json();
+                renderQualityTable(group, data);
+            }
+
+            // 수면 질별 테이블 렌더링
+            function renderQualityTable(group, list) {
+                const tableId = group === 'high' ? 'highQualityTagTable' : 'lowQualityTagTable';
+                const emptyId = group === 'high' ? 'highQualityEmpty' : 'lowQualityEmpty';
+
+                const tbody = document.querySelector(`#${tableId} tbody`);
+                const empty = document.getElementById(emptyId);
+
+                tbody.innerHTML = '';
+
+                if (!list || list.length === 0) {
+                    empty.style.display = 'block';
+                    return;
+                }
+                empty.style.display = 'none';
+
+                list.forEach(item => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>
+                            ${item.emoji ? item.emoji + ' ' : ''}${item.tagName}
+                        </td>
+                        <td style="text-align:right;">
+                            ${item.count}
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+
+            // period 하나로 전체 + high + low를 같이 로딩
+            async function load(period) {
+                await Promise.all([
+                    loadTagUsage(period),
+                    loadQualityUsage(period, 'high'),
+                    loadQualityUsage(period, 'low')
+                ]);
+            }
+
+            let currentPeriod = null;
+
+            function setActivePeriodButton(period) {
+                currentPeriod = period;
+                document.querySelectorAll('.period-btn').forEach(btn => {
+                    const p = btn.getAttribute('data-period');
+                    if (p === period) {
+                        btn.classList.add('active');
+                    } else {
+                        btn.classList.remove('active');
+                    }
+                });
+            }
+
+            function onPeriodClick(period) {
+                setActivePeriodButton(period);
+                load(period);
+            }
+
+            document.addEventListener('DOMContentLoaded', () => {
+                const params = new URLSearchParams(window.location.search);
+                const period = params.get('period') || '7d';
+
+                setActivePeriodButton(period);
+                load(period);
+            });
+        </script>
+    </th:block>
+
+</th:block>
+</body>
+</html>

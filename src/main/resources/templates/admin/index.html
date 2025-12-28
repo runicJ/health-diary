@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="layouts/base :: head('관리자 페이지', ~{})">
+    <!-- 인라인 스타일 없음, app.css의 admin 스타일 사용 -->
+</head>
+
+<body>
+<th:block th:replace="layouts/base :: layout(~{::section}, ~{::script})">
+
+    <section>
+        <div class="admin-page-wrapper">
+
+            <div class="admin-title">관리자 페이지</div>
+
+            <div class="admin-section">
+                <div class="admin-section-title">태그 관리</div>
+                <a th:href="@{/admin/types}" class="admin-link">태그 타입 관리</a>
+                <a th:href="@{/admin/tags}" class="admin-link">태그 관리</a>
+            </div>
+
+            <div class="admin-section">
+                <div class="admin-section-title">콘텐츠 관리</div>
+                <a th:href="@{/diary}" class="admin-link">일기 목록 보기</a>
+            </div>
+
+        </div>
+    </section>
+
+    <th:block th:fragment="script">
+        <!-- 관리자 홈 전용 JS가 생기면 여기 -->
+    </th:block>
+
+</th:block>
+</body>
+</html>

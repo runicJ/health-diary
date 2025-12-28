@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="layouts/base :: head('태그 기반 수면 통계', ~{::style})">
+    <style>
+        body {
+            font-family: Pretendard, sans-serif;
+        }
+
+        .dashboard-wrapper {
+            margin: 40px auto;
+        }
+
+        .dash-title {
+            font-size: 26px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .dash-subtitle {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 4px;
+        }
+
+        .dash-range {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            border-radius: 12px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+            padding: 20px;
+            background: #fff;
+        }
+
+        .tag-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 15px;
+        }
+
+        .tag-color-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+
+        .tag-emoji {
+            margin-right: 6px;
+            font-size: 17px;
+        }
+
+        .stat-card-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .stat-card-desc {
+            font-size: 13px;
+            color: #777;
+            margin-bottom: 12px;
+        }
+
+        .tag-top-list {
+            margin: 0;
+            padding-left: 18px;
+            font-size: 14px;
+        }
+
+        .tag-top-list li {
+            margin-bottom: 4px;
+        }
+
+        .empty-text {
+            font-size: 13px;
+            color: #999;
+        }
+
+        #tagUsageChart {
+            max-height: 260px;
+        }
+    </style>
+</head>
+
+<body>
+<th:block th:replace="layouts/base :: layout(~{::section}, ~{::script})">
+
+    <section>
+        <div class="container dashboard-wrapper">
+
+            <h1 class="page-title">태그 기반 수면 통계</h1>
+            <p class="page-subtitle">
+                최근 7일 동안 자주 등장한 태그를 한눈에 확인해보세요.
+            </p>
+            <p class="page-range">
+                기간:
+                <span th:text="${fromDate}">2025-12-20</span>
+                ~
+                <span th:text="${toDate}">2025-12-26</span>
+            </p>
+
+            <!-- JS에서 읽어갈 기간 값 -->
+            <input type="hidden" id="statFrom" th:value="${fromDate}">
+            <input type="hidden" id="statTo" th:value="${toDate}">
+            <input type="hidden" id="statLimit" value="5"/>
+
+            <!-- ▶ 최근 7일 수면 요약 카드 -->
+            <div class="card">
+                <div class="card-title">최근 7일 수면 요약</div>
+                <div class="card-desc">
+                    이 기간 동안 내가 얼마나 자주, 얼마나 잘 잤는지 한눈에 보는 요약입니다.
+                </div>
+
+                <div th:if="${sleepSummary7d != null}">
+                    <p>기록 개수:
+                        <strong th:text="${sleepSummary7d.entryCount}">0</strong>개
+                    </p>
+                    <p>평균 수면 시간:
+                        <strong th:text="${
+                            sleepSummary7d.avgHours != null ?
+                            #numbers.formatDecimal(sleepSummary7d.avgHours, 1, 1) :
+                            '-'
+                        }">-</strong> 시간
+                    </p>
+                    <p>평균 수면 질:
+                        <strong th:text="${
+                            sleepSummary7d.avgQuality != null ?
+                            #numbers.formatDecimal(sleepSummary7d.avgQuality, 1, 1) :
+                            '-'
+                        }">-</strong> 점
+                    </p>
+                </div>
+
+                <div th:if="${sleepSummary7d == null}" class="card-empty">
+                    아직 통계를 만들 수 있을 만큼의 수면 기록이 없습니다. 오늘부터 한 번 적어볼까요? 🌙
+                </div>
+            </div>
+
+            <!-- ▶ 최근 7일 태그 TOP5 카드 -->
+            <div class="card">
+                <div class="card-title">최근 7일 태그 TOP 5</div>
+                <div class="card-desc">가장 자주 등장한 태그 순위</div>
+
+                <div id="tagTopEmpty" class="card-empty">
+                    아직 집계된 태그가 없습니다. 몇 개의 일기를 작성해볼까요? 🌙
+                </div>
+                <ol id="tagTopList" class="tag-top-list"></ol>
+            </div>
+
+            <!-- ▶ 태그 사용 빈도 그래프 카드 -->
+            <div class="card">
+                <div class="card-title">태그 사용 빈도 그래프</div>
+                <div class="card-desc">최근 7일 기준, 태그별 사용 횟수</div>
+
+                <p id="chartEmptyMsg" class="card-empty">
+                    표시할 데이터가 없습니다.
+                </p>
+                <canvas id="tagUsageChart"></canvas>
+            </div>
+        </div>
+    </section>
+
+    <!-- Chart.js + 통계 스크립트 -->
+    <th:block th:fragment="script">
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                const from = document.getElementById('statFrom').value;
+                const to = document.getElementById('statTo').value;
+                const limit = document.getElementById('statLimit').value;
+
+                fetch(`/api/stat/tags/top?from=${from}&to=${to}&limit=${limit}`)
+                    .then(resp => resp.json())
+                    .then(data => {
+                        const topEmpty = document.getElementById('tagTopEmpty');
+                        const topList = document.getElementById('tagTopList');
+                        const chartEmptyMsg = document.getElementById('chartEmptyMsg');
+                        const chartCanvas = document.getElementById('tagUsageChart');
+
+                        // 데이터가 없으면: 빈 상태 유지
+                        if (!data || data.length === 0) {
+                            return;
+                        }
+
+                        // --- 1) TOP5 리스트 렌더링 ---
+                        topEmpty.style.display = 'none';
+
+                        let totalCount = 0;
+                        data.forEach(item => totalCount += item.count);
+
+                        data.forEach((item, index) => {
+                            const li = document.createElement('li');
+                            const percent = Math.round(item.count * 100 / totalCount);
+                            li.textContent = `${index + 1}. ${item.tagName} (${item.count}회, ${percent}%)`;
+                            topList.appendChild(li);
+                        });
+
+                        // --- 2) Chart.js 그래프 렌더링 ---
+                        chartEmptyMsg.style.display = 'none';
+
+                        const labels = data.map(item => item.tagName);
+                        const counts = data.map(item => item.count);
+
+                        const ctx = chartCanvas.getContext('2d');
+                        new Chart(ctx, {
+                            type: 'bar',
+                            data: {
+                                labels: labels,
+                                datasets: [{
+                                    label: '최근 7일 사용 횟수',
+                                    data: counts
+                                }]
+                            },
+                            options: {
+                                responsive: true,
+                                scales: {
+                                    y: {
+                                        beginAtZero: true,
+                                        ticks: {
+                                            precision: 0   // 정수만 보이게
+                                        }
+                                    }
+                                },
+                                plugins: {
+                                    legend: {
+                                        display: false
+                                    },
+                                    tooltip: {
+                                        callbacks: {
+                                            label: function (ctx) {
+                                                const value = ctx.parsed.y;
+                                                const percent = Math.round(value * 100 / totalCount);
+                                                return `${value}회 (${percent}%)`;
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        });
+                    })
+                    .catch(err => {
+                        console.error('태그 통계 조회 오류', err);
+                    });
+            });
+        </script>
+    </th:block>
+
+</th:block>
+</body>
+</html>

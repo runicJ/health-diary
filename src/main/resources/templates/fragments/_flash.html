@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- 플래시 메시지 최소 버전 -->
+<div th:fragment="flash-messages">
+
+    <!-- 성공 메시지 -->
+    <div th:if="${successMessage}"
+         class="alert alert-success"
+         role="alert"
+         th:text="${successMessage}">
+        성공 메시지 예시
+    </div>
+
+    <!-- 에러 메시지 -->
+    <div th:if="${errorMessage}"
+         class="alert alert-danger"
+         role="alert"
+         th:text="${errorMessage}">
+        에러 메시지 예시
+    </div>
+
+</div>
+
+</body>
+</html>

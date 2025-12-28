@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+
+<!-- base.html의 head fragment 사용 -->
+<head th:replace="layouts/base :: head('수면 기록 목록', ~{})">
+    <!-- 인라인 스타일 제거, app.css 사용 -->
+</head>
+
+<body>
+<!-- base.html의 layout fragment 사용 -->
+<th:block th:replace="layouts/base :: layout(~{::section}, ~{::script})">
+
+    <section>
+        <!-- 공통 플래시 메시지 -->
+        <th:block th:replace="fragments/_flash :: flash-messages"></th:block>
+
+        <div class="diary-list-wrapper">
+            <h1 class="page-title">수면 기록 목록</h1>
+            <p class="sub-text">하루의 수면과 컨디션을 기록하고, 패턴을 확인해보세요.</p>
+
+            <!-- 🔍 검색 폼 -->
+            <form th:action="@{/diary}" method="get" class="diary-search-form">
+                <!-- 태그 필터가 이미 걸려있다면, 검색 시에도 유지 -->
+                <input type="hidden" name="tag" th:value="${activeTag}"/>
+
+                <input type="text"
+                       name="q"
+                       placeholder="제목/내용 검색"
+                       th:value="${activeKeyword}"
+                       class="form-control search-input"/>
+
+                <button type="submit" class="btn btn-primary btn-sm">
+                    검색
+                </button>
+
+                <a th:href="@{/diary}" class="btn btn-outline-secondary btn-sm">
+                    초기화
+                </a>
+            </form>
+
+            <!-- 현재 필터 상태 요약 + 총 개수 + 새 기록 버튼 -->
+            <div class="diary-top-bar">
+                <div>
+                    <div th:if="${activeTag != null or activeKeyword != null}"
+                         style="font-size: 14px; color: #555;">
+                        <span th:if="${activeTag != null}">
+                            태그 <strong th:text="${activeTag}">태그</strong> 기준으로 필터링 중
+                        </span>
+                        <span th:if="${activeKeyword != null}">
+                            <span th:if="${activeTag != null}"> · </span>
+                            검색어: <strong th:text="${activeKeyword}">검색어</strong>
+                        </span>
+                        &nbsp;
+                        <a th:href="@{/diary}" style="font-size: 13px;">필터 해제</a>
+                    </div>
+                    <div th:if="${activeTag == null and activeKeyword == null}"
+                         style="font-size:14px; color:#555;">
+                        전체 기록 보기
+                    </div>
+                </div>
+
+                <div class="count-badge">
+                    총
+                    <span th:text="${page != null ? page.totalElements : #lists.size(sleepRecords)}">0</span>
+                    건
+                </div>
+
+                <a th:href="@{/diary/new}" class="btn btn-success btn-sm">
+                    ✏️ 새 수면 기록 작성
+                </a>
+            </div>
+
+            <table class="diary-table">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>날짜</th>
+                    <th class="col-title">제목</th>
+                    <th>수면 시작</th>
+                    <th>수면 종료</th>
+                    <th>수면 시간</th>
+                    <th>수면 질</th>
+                    <th>태그</th>
+                    <th>관리</th>
+                </tr>
+                </thead>
+
+                <tbody>
+                <tr th:if="${#lists.isEmpty(sleepRecords)}">
+                    <td class="empty-row" colspan="9">
+                        아직 등록된 수면 기록이 없습니다.<br>
+                        첫 번째 기록을 남겨볼까요? 🌙
+                    </td>
+                </tr>
+
+                <tr th:each="rec : ${sleepRecords}">
+                    <td th:text="${rec.id}">1</td>
+
+                    <td th:text="${#temporals.format(rec.diaryDate, 'yyyy-MM-dd')}">2025-11-24</td>
+
+                    <td class="col-title">
+                        <a th:href="@{|/diary/${rec.id}|}"
+                           th:text="${rec.title != null ? rec.title : '-'}">
+                            첫 번째 기록
+                        </a>
+                    </td>
+
+                    <td th:text="${rec.sleepStart != null ? #temporals.format(rec.sleepStart, 'HH:mm') : '-'}">
+                        23:00
+                    </td>
+
+                    <td th:text="${rec.sleepEnd != null ? #temporals.format(rec.sleepEnd, 'HH:mm') : '-'}">
+                        07:00
+                    </td>
+
+                    <td th:text="${rec.sleepDurationMin != null ? rec.sleepDurationMin + '분' : '-'}">
+                        480분
+                    </td>
+
+                    <td>
+                        <span class="quality-badge"
+                              th:text="${rec.sleepQuality != null ? rec.sleepQuality : '-'}">
+                            3
+                        </span>
+                    </td>
+
+                    <td>
+                        <a th:each="dt : ${rec.diaryTags}"
+                           th:href="@{|/diary?tag=${dt.tag.name}|}"
+                           class="badge rounded-pill"
+                           th:style="|background-color: ${dt.tag.color != null ? dt.tag.color : '#d0d0d0'}; margin-right:4px; text-decoration:none; color:#fff;|"
+                           th:text="${dt.tag.name}">
+                        </a>
+                        <span th:if="${#lists.isEmpty(rec.diaryTags)}"
+                              style="font-size:11px; color:#b0b0b0;">
+                            태그 없음
+                        </span>
+                    </td>
+
+                    <td>
+                        <div class="diary-actions">
+                            <a th:href="@{|/diary/${rec.id}/edit|}" class="edit-btn">
+                                수정
+                            </a>
+
+                            <form th:action="@{|/diary/${rec.id}/delete|}" method="post" style="display:inline;">
+                                <button type="submit"
+                                        class="delete-btn"
+                                        onclick="return confirm('정말 삭제할까요?');">
+                                    삭제
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+
+            <!-- 📄 페이지네이션 -->
+            <div th:if="${page != null and page.totalPages > 1}" class="pagination">
+
+                <!-- 이전 페이지 -->
+                <a th:if="${page.hasPrevious()}"
+                   th:href="@{/diary(page=${page.number - 1}, tag=${activeTag}, q=${activeKeyword})}">
+                    ‹ 이전
+                </a>
+                <span th:unless="${page.hasPrevious()}" class="disabled">
+                    ‹ 이전
+                </span>
+
+                <!-- 페이지 번호들 -->
+                <span th:each="i : ${#numbers.sequence(0, page.totalPages - 1)}">
+                    <a th:if="${i != page.number}"
+                       th:href="@{/diary(page=${i}, tag=${activeTag}, q=${activeKeyword})}"
+                       th:text="${i + 1}">
+                    </a>
+                    <span th:if="${i == page.number}"
+                          th:text="${i + 1}"
+                          class="current">
+                    </span>
+                </span>
+
+                <!-- 다음 페이지 -->
+                <a th:if="${page.hasNext()}"
+                   th:href="@{/diary(page=${page.number + 1}, tag=${activeTag}, q=${activeKeyword})}">
+                    다음 ›
+                </a>
+                <span th:unless="${page.hasNext()}" class="disabled">
+                    다음 ›
+                </span>
+            </div>
+        </div>
+    </section>
+
+    <th:block th:fragment="script">
+        <!-- 목록 페이지용 스크립트가 필요하면 여기에 -->
+    </th:block>
+
+</th:block>
+</body>
+</html>

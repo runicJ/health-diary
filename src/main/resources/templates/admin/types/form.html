@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="layouts/base :: head('태그 타입 등록/수정', ~{})">
+    <!-- 인라인 스타일 제거, app.css 공통 폼 스타일 사용 -->
+</head>
+
+<body>
+<th:block th:replace="layouts/base :: layout(~{::section}, ~{::script})">
+
+    <section>
+        <div class="form-wrapper">
+
+            <h1 class="form-title"
+                th:text="${typeId != null} ? '태그 타입 수정' : '새 태그 타입 등록'">
+                태그 타입 폼
+            </h1>
+
+            <form th:action="${typeId != null} ?
+                               @{'/admin/types/' + ${typeId} + '/edit'} :
+                               @{/admin/types/new}"
+                  th:object="${typeForm}"
+                  method="post">
+
+                <!-- 코드 -->
+                <div class="form-group">
+                    <label for="code">코드 (영문, 예: EMOTION)</label>
+                    <input id="code"
+                           type="text"
+                           th:field="*{code}"
+                           class="form-control-hd">
+                    <div class="error" th:errors="*{code}"></div>
+                </div>
+
+                <!-- 이름 -->
+                <div class="form-group">
+                    <label for="name">이름 (예: 감정)</label>
+                    <input id="name"
+                           type="text"
+                           th:field="*{name}"
+                           class="form-control-hd">
+                    <div class="error" th:errors="*{name}"></div>
+                </div>
+
+                <!-- 기본 색상 -->
+                <div class="form-group">
+                    <label for="defaultColor">기본 색상 (선택, 예: #FF8A80)</label>
+                    <input id="defaultColor"
+                           type="text"
+                           th:field="*{defaultColor}"
+                           class="form-control-hd"
+                           placeholder="#FF8A80">
+                </div>
+
+                <!-- 이모지 -->
+                <div class="form-group">
+                    <label for="emoji">이모지 (선택)</label>
+                    <input id="emoji"
+                           type="text"
+                           th:field="*{emoji}"
+                           class="form-control-hd"
+                           placeholder="예: 😊">
+                </div>
+
+                <!-- 설명 -->
+                <div class="form-group">
+                    <label for="description">설명 (선택)</label>
+                    <textarea id="description"
+                              th:field="*{description}"
+                              class="form-control-hd"
+                              rows="3"></textarea>
+                </div>
+
+                <button type="submit" class="btn-submit">
+                    저장하기
+                </button>
+            </form>
+
+            <div style="margin-top: 12px;">
+                <a th:href="@{/admin/types}" class="back-link">
+                    ← 목록으로 돌아가기
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <th:block th:fragment="script">
+        <!-- 태그 타입 폼 전용 스크립트가 생기면 여기 -->
+    </th:block>
+
+</th:block>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="layouts/base :: head('태그 타입 관리', ~{})">
+    <!-- 인라인 스타일 제거, app.css 공통 테이블 스타일 사용 -->
+</head>
+
+<body>
+<th:block th:replace="layouts/base :: layout(~{::section}, ~{::script})">
+
+    <section>
+        <div class="table-page-wrapper">
+
+            <h1 class="table-page-title">
+                태그 타입 관리
+            </h1>
+
+            <div class="table-top-bar">
+                <div>
+                    총 <span th:text="${#lists.size(types)}">0</span>개
+                </div>
+                <a th:href="@{/admin/types/new}" class="btn btn-primary btn-sm">
+                    + 새 태그 타입
+                </a>
+            </div>
+
+            <table class="table-hd">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>코드</th>
+                    <th>이름</th>
+                    <th>기본 색상</th>
+                    <th>이모지</th>
+                    <th>설명</th>
+                    <th>관리</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(types)}">
+                    <td colspan="7">등록된 태그 타입이 없습니다.</td>
+                </tr>
+
+                <tr th:each="type : ${types}">
+                    <td th:text="${type.id}">1</td>
+                    <td th:text="${type.code}">EMOTION</td>
+                    <td th:text="${type.typeName}">감정</td>
+                    <td>
+                        <span th:text="${type.defaultColor}">#FF8A80</span>
+                        <span th:if="${type.defaultColor != null}"
+                              class="tagtype-color-dot"
+                              th:style="'background-color:' + ${type.defaultColor}">
+                        </span>
+                    </td>
+                    <td th:text="${type.emoji}">😊</td>
+                    <td th:text="${type.description}">감정 관련 태그</td>
+                    <td>
+                        <a th:href="@{|/admin/types/${type.id}/edit|}"
+                           class="btn btn-outline-primary btn-sm">수정</a>
+
+                        <form th:action="@{|/admin/types/${type.id}/delete|}"
+                              method="post"
+                              style="display:inline;"
+                              onsubmit="return confirm('정말 삭제할까요?');">
+                            <button type="submit" class="btn btn-outline-danger btn-sm">삭제</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+
+            <div style="margin-top: 16px;">
+                <a th:href="@{/admin}" class="back-link">← 관리자 홈으로</a>
+            </div>
+        </div>
+    </section>
+
+    <th:block th:fragment="script">
+        <!-- 태그 타입 목록 전용 JS가 생기면 여기 -->
+    </th:block>
+
+</th:block>
+</body>
+</html>

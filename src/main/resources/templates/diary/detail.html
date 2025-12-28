@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="layouts/base :: head('수면 기록 상세', ~{::style})">
+    <!-- 여긴 별도 <style> 없음, app.css 사용 -->
+</head>
+
+<body>
+<th:block th:replace="layouts/base :: layout(~{::section}, ~{::script})">
+
+    <section>
+        <div class="detail-wrapper" th:object="${entry}">
+            <div class="detail-header">
+                <div class="detail-title" th:text="*{title}">수면 기록 제목</div>
+                <div class="detail-date"
+                     th:text="${#temporals.format(entry.diaryDate, 'yyyy-MM-dd')}">
+                    2025-12-09
+                </div>
+            </div>
+
+            <!-- 내용 -->
+            <div class="detail-section">
+                <div class="detail-label">내용</div>
+                <div class="detail-content" th:text="*{content}">
+                    내용이 여기에 들어갑니다.
+                </div>
+            </div>
+
+            <!-- 수면 정보 -->
+            <div class="detail-section">
+                <div class="detail-label">수면 정보</div>
+                <div>
+                    시작:
+                    <span th:text="${entry.sleepStart != null ? #temporals.format(entry.sleepStart, 'yyyy-MM-dd HH:mm') : '-'}"></span><br>
+                    종료:
+                    <span th:text="${entry.sleepEnd != null ? #temporals.format(entry.sleepEnd, 'yyyy-MM-dd HH:mm') : '-'}"></span><br>
+                    시간:
+                    <span th:text="${entry.sleepDurationMin != null ? entry.sleepDurationMin + '분' : '-'}"></span><br>
+                    수면 질:
+                    <span th:text="${entry.sleepQuality != null ? entry.sleepQuality : '-'}"></span>
+                </div>
+            </div>
+
+            <!-- 태그 -->
+            <div class="detail-section">
+                <div class="detail-label">태그</div>
+                <div>
+                    <a th:each="dt : ${entry.diaryTags}"
+                       th:href="@{|/diary?tag=${dt.tag.name}|}"
+                       class="tag-pill"
+                       th:style="|background-color: ${dt.tag.color != null ? dt.tag.color : '#888'};|"
+                       th:text="${dt.tag.name}">
+                        커피
+                    </a>
+                    <span th:if="${#lists.isEmpty(entry.diaryTags)}"
+                          style="font-size:12px; color:#999;">
+                        태그 없음
+                    </span>
+                </div>
+
+                <!-- 🔗 태그 섹션 하단에 작은 통계 링크 -->
+                <div style="margin-top:8px; font-size:12px;">
+                    <a th:href="@{/admin/statistics/tag-usage(period='30d')}"
+                       style="color:#1976d2; text-decoration:underline;">
+                        👉 최근 30일 태그 사용 통계 보기
+                    </a>
+                </div>
+            </div>
+
+            <!-- 🔗 액션 영역 -->
+            <div class="detail-actions">
+                <!-- 1) 목록으로 -->
+                <a th:href="@{/diary}" class="btn-secondary-hd">← 목록으로</a>
+
+                <!-- 2) 수정하기 -->
+                <a th:href="@{|/diary/${entry.id}/edit|}" class="btn-primary-hd">✏️ 이 기록 수정</a>
+
+                <!-- 3) 삭제하기 -->
+                <form th:action="@{|/diary/${entry.id}/delete|}"
+                      method="post"
+                      style="display:inline;">
+                    <button type="submit"
+                            class="btn-danger-hd"
+                            onclick="return confirm('정말 삭제할까요?');">
+                        🗑 삭제
+                    </button>
+                </form>
+
+                <!-- 4) 태그 통계 페이지로 이동 (최근 30일 기준) -->
+                <a th:href="@{/admin/statistics/tag-usage(period='30d')}"
+                   class="btn-secondary-hd">
+                    📊 최근 30일 태그 통계 보기
+                </a>
+            </div>
+
+        </div>
+    </section>
+
+    <th:block th:fragment="script">
+        <!-- detail 페이지용 별도 스크립트가 필요하면 여기 -->
+    </th:block>
+
+</th:block>
+</body>
+</html>

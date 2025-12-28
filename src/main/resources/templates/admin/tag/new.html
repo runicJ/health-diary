@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="layouts/base :: head('새 태그 등록', ~{})">
+    <!-- 인라인 스타일 제거, app.css 공통 폼 스타일 사용 -->
+</head>
+
+<body>
+<th:block th:replace="layouts/base :: layout(~{::section}, ~{::script})">
+
+    <section>
+        <div class="form-wrapper">
+            <h1 class="form-title">새 태그 등록</h1>
+
+            <form th:action="@{/admin/tags/new}"
+                  th:object="${tag}"
+                  method="post">
+
+                <!-- 태그 이름 -->
+                <div class="form-group">
+                    <label for="name">태그 이름</label>
+                    <input type="text"
+                           id="name"
+                           th:field="*{name}"
+                           class="form-control-hd"
+                           placeholder="예: 운동, 커피, 기쁨">
+                </div>
+
+                <!-- 태그 유형 -->
+                <div class="form-group">
+                    <label for="typeId">태그 유형</label>
+                    <select id="typeId"
+                            name="typeId"
+                            class="form-control-hd"
+                            required>
+                        <option value="">-- 태그 유형 선택 --</option>
+                        <option th:each="t : ${types}"
+                                th:value="${t.id}"
+                                th:text="${t.typeName}">
+                        </option>
+                    </select>
+                </div>
+
+                <!-- 색상 -->
+                <div class="form-group">
+                    <label for="color">색상</label>
+                    <input type="color"
+                           id="color"
+                           th:field="*{color}"
+                           class="form-control-hd">
+                </div>
+
+                <!-- 이모지 -->
+                <div class="form-group">
+                    <label for="emoji">이모지</label>
+                    <input type="text"
+                           id="emoji"
+                           th:field="*{emoji}"
+                           class="form-control-hd"
+                           placeholder="예: ☕ 😊 🏃">
+                </div>
+
+                <button type="submit" class="btn-submit">저장</button>
+                <a th:href="@{/admin/tags}" class="back-link" style="margin-left:8px;">
+                    ← 목록으로
+                </a>
+            </form>
+        </div>
+    </section>
+
+    <th:block th:fragment="script">
+        <!-- 새 태그 등록용 스크립트가 생기면 여기 -->
+    </th:block>
+
+</th:block>
+</body>
+</html>

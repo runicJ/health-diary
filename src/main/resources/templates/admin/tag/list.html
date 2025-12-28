@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="layouts/base :: head('태그 관리', ~{})">
+    <!-- 인라인 스타일 제거, app.css의 admin 스타일 사용 -->
+</head>
+
+<body>
+<th:block th:replace="layouts/base :: layout(~{::section}, ~{::script})">
+
+    <section class="container admin-page-wrapper">
+
+        <div class="admin-page-header">
+            <h2 class="admin-title">태그 관리</h2>
+
+            <!-- 버튼은 Bootstrap 기본 btn 사용 -->
+            <a class="btn btn-primary btn-sm"
+               th:href="@{/admin/tags/new}">
+                + 새 태그 등록
+            </a>
+        </div>
+
+        <table class="admin-table">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>태그</th>
+                <th>유형</th>
+                <th>색상</th>
+                <th>이모지</th>
+                <th style="text-align:center;">관리</th>
+            </tr>
+            </thead>
+
+            <tbody>
+            <tr th:each="tag : ${tags}">
+                <td th:text="${tag.id}">1</td>
+
+                <!-- 태그 칩 -->
+                <td>
+                    <span class="tag-chip"
+                          th:text="${tag.name}"
+                          th:style="|background:${tag.color != null ? tag.color : '#999'};|">
+                    </span>
+                </td>
+
+                <!-- 유형 -->
+                <td th:text="${tag.tagType != null ? tag.tagType.typeName : '-'}">감정</td>
+
+                <!-- 색상 미리보기 -->
+                <td>
+                    <span class="tag-color-swatch"
+                          th:style="|background:${tag.color != null ? tag.color : '#ccc'};|"></span>
+                    <span style="margin-left:6px;"
+                          th:text="${tag.color != null ? tag.color : '-'}"></span>
+                </td>
+
+                <!-- 이모지 -->
+                <td class="tag-chip-emoji"
+                    th:text="${tag.emoji != null ? tag.emoji : '-'}">😊</td>
+
+                <!-- 관리 -->
+                <td style="text-align:center;">
+                    <a class="admin-action-link admin-action-link-primary"
+                       th:href="@{|/admin/tags/${tag.id}/edit|}">
+                        수정
+                    </a>
+
+                    <form th:action="@{|/admin/tags/${tag.id}/delete|}"
+                          method="post"
+                          style="display:inline;">
+                        <button type="submit"
+                                class="admin-action-link admin-action-link-danger"
+                                style="background:none; border:none;"
+                                onclick="return confirm('정말 삭제할까요?');">
+                            삭제
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+
+    </section>
+
+</th:block>
+
+<th:block th:fragment="script">
+    <!-- 태그 목록 전용 스크립트가 생기면 여기 -->
+</th:block>
+
+</body>
+</html>
