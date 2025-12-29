@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="layouts/base :: head('서버 오류', ~{})"></head>
+
+<body>
+<th:block th:replace="layouts/base :: layout(~{::section}, ~{})">
+
+    <section>
+        <div class="error-page-wrapper">
+            <h1 class="error-title">서버에서 오류가 발생했어요</h1>
+            <p class="error-message">
+                잠시 후 다시 시도해주세요.<br>
+                문제가 계속되면 관리자에게 알려주세요.
+            </p>
+
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <a th:href="@{/dashboard}" class="btn btn-primary btn-sm">← 대시보드</a>
+                <a href="javascript:location.reload()" class="btn btn-outline-secondary btn-sm">새로고침</a>
+            </div>
+        </div>
+    </section>
+
+</th:block>
+</body>
+</html>

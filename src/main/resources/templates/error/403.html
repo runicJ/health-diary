@@ -4,25 +4,22 @@
 <head th:replace="layouts/base :: head('접근 권한 없음', ~{})"></head>
 
 <body>
-<th:block th:replace="layouts/base :: layout(~{::section}, ~{::script})">
+<th:block th:replace="layouts/base :: layout(~{::section}, ~{})">
 
     <section>
         <div class="error-page-wrapper">
             <h1 class="error-title">접근 권한이 없습니다</h1>
             <p class="error-message">
-                다른 사람의 수면 기록은 볼 수 없어요.<br>
-                내 기록만 확인할 수 있습니다.
+                이 페이지는 권한이 있는 사용자만 접근할 수 있어요.
             </p>
 
-            <a th:href="@{/diary}" class="btn btn-primary btn-sm">
-                ← 내 수면 기록 목록으로 돌아가기
-            </a>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <a th:href="@{/dashboard}" class="btn btn-primary btn-sm">← 대시보드</a>
+                <a th:href="@{/diary}" class="btn btn-outline-secondary btn-sm">내 기록 목록</a>
+                <a href="javascript:history.back()" class="btn btn-outline-secondary btn-sm">이전으로</a>
+            </div>
         </div>
     </section>
-
-    <th:block th:fragment="script">
-        <!-- 필요하면 여기에 스크립트 -->
-    </th:block>
 
 </th:block>
 </body>

@@ -2,6 +2,7 @@ package com.healthdiary.config;
 
 import com.healthdiary.domain.Member;
 import com.healthdiary.repository.MemberRepository;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -30,34 +31,39 @@ public class SecurityConfig {
 
                 // 1) URL 접근 권한
                 .authorizeHttpRequests(auth -> auth
-                        // 정적 리소스, 홈, h2-console 등은 모두 허용
                         .requestMatchers(
                                 "/", "/login", "/css/**", "/js/**", "/images/**",
                                 "/h2-console/**"
                         ).permitAll()
 
-                        // 일단 /diary, /dashboard, /admin 은 로그인 필요
-                        .requestMatchers("/diary/**", "/dashboard/**", "/admin/**")
-                        .authenticated()
+                        // 일반 사용자: 로그인만 하면 접근 가능
+                        .requestMatchers("/diary/**", "/dashboard/**").authenticated()
 
-                        // 나머지는 일단 허용
+                        // 어드민: ADMIN 권한 필요 → 여기서 403 테스트 가능
+                        .requestMatchers("/admin/**").hasRole("ADMIN")
+
                         .anyRequest().permitAll()
                 )
 
                 // 2) 폼 로그인 설정
                 .formLogin(form -> form
-                        .loginPage("/login")              // 우리가 만들 login 페이지
-                        .loginProcessingUrl("/login")     // POST /login 처리
-                        .defaultSuccessUrl("/diary", true) // 로그인 성공하면 /diary로
+                        .loginPage("/login")
+                        .loginProcessingUrl("/login")
+                        .defaultSuccessUrl("/diary", true)
                         .permitAll()
                 )
 
                 // 3) 로그아웃 설정
                 .logout(logout -> logout
-                .logoutUrl("/logout")
-                .logoutSuccessUrl("/login?logout")
-                .permitAll()
-        )
+                        .logoutUrl("/logout")
+                        .logoutSuccessUrl("/login?logout")
+                        .permitAll()
+                )
+
+                // 403 발생 시 예쁜 error/403.html로 보내기
+                .exceptionHandling(ex -> ex
+                        .accessDeniedHandler((req, res, e) -> res.sendError(HttpServletResponse.SC_FORBIDDEN))
+                )
 
                 // (선택) h2-console 프레임 허용
                 .headers(headers -> headers.frameOptions(frame -> frame.disable()));
@@ -68,7 +74,7 @@ public class SecurityConfig {
     // Member 기반 로그인 처리 (email = username)
     @Bean
     public UserDetailsService userDetailsService() {
-        return username -> { // username 자리에 email이 들어옴
+        return username -> {
             Member member = memberRepository.findByEmail(username)
                     .orElseThrow(() ->
                             new UsernameNotFoundException("사용자를 찾을 수 없습니다: " + username));
@@ -77,7 +83,7 @@ public class SecurityConfig {
             return User.builder()
                     .username(member.getEmail())
                     .password(member.getPassword())
-                    .roles("USER")
+                    .roles("USER") // ROLE_USER
                     .build();
         };
     }

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="layouts/base :: head('페이지를 찾을 수 없어요', ~{})"></head>
+
+<body>
+<th:block th:replace="layouts/base :: layout(~{::section}, ~{})">
+
+    <section>
+        <div class="error-page-wrapper">
+            <h1 class="error-title">페이지를 찾을 수 없어요</h1>
+            <p class="error-message">
+                주소가 잘못되었거나, 페이지가 이동/삭제되었을 수 있어요.<br>
+                또는 내 계정에서 접근할 수 없는 페이지일 수 있습니다.
+            </p>
+
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <a th:href="@{/diary}" class="btn btn-primary btn-sm">← 내 기록 목록</a>
+                <a th:href="@{/dashboard}" class="btn btn-outline-secondary btn-sm">대시보드</a>
+                <a href="javascript:history.back()" class="btn btn-outline-secondary btn-sm">이전으로</a>
+            </div>
+        </div>
+    </section>
+
+</th:block>
+</body>
+</html>
