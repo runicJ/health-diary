@@ -30,4 +30,7 @@ public class Member extends BaseEntity {
 
     @Column(nullable = false)
     private boolean isActive = true;
+
+    @Enumerated(EnumType.STRING)
+    private Role role = Role.USER; // 기본은 USER
 }

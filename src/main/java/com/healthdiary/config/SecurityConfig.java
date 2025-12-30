@@ -1,6 +1,7 @@
 package com.healthdiary.config;
 
 import com.healthdiary.domain.Member;
+import com.healthdiary.domain.Role;
 import com.healthdiary.repository.MemberRepository;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
@@ -79,11 +80,14 @@ public class SecurityConfig {
                     .orElseThrow(() ->
                             new UsernameNotFoundException("사용자를 찾을 수 없습니다: " + username));
 
-            // 지금은 ROLE_USER 하나만 씀
+            // 핵심: 기존 데이터에 role이 NULL일 수 있으니 기본값 USER로 처리
+            Role role = (member.getRole() != null) ? member.getRole() : Role.USER;
+
             return User.builder()
                     .username(member.getEmail())
                     .password(member.getPassword())
-                    .roles("USER") // ROLE_USER
+                    // roles()는 내부적으로 ROLE_ prefix를 붙여준다 (USER -> ROLE_USER)
+                    .roles(role.name())   // USER or ADMIN
                     .build();
         };
     }

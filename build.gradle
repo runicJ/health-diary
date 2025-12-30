@@ -36,7 +36,7 @@ dependencies {
 	// Spring Security 사용
 	implementation 'org.springframework.boot:spring-boot-starter-security'
 
-	// thymeleaf + security 연동할 때 필요
+	// WHY: Thymeleaf에서 sec:authorize 같은 권한 조건 렌더링을 쓰기 위해 필요
 	implementation 'org.thymeleaf.extras:thymeleaf-extras-springsecurity6'
 
 	compileOnly 'org.projectlombok:lombok'
